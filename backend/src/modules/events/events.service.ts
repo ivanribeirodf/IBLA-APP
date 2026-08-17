@@ -1,6 +1,7 @@
 import { AppError } from "../../errors/AppError";
-import { notifyAllMembers } from "../../lib/expoPush";
+import { sendPushNotification } from "../../lib/push";
 import { prisma } from "../../lib/prisma";
+import { listActiveMemberIds } from "../members/members.service";
 import type { AuthenticatedUser } from "../../types/express";
 import type { Event } from "../../generated/prisma/client";
 import type {
@@ -75,12 +76,19 @@ export async function createEvent(
   });
 
   // Notificação em segundo plano: não usa `await` para não atrasar a
-  // resposta, e `notifyAllMembers` nunca rejeita (falhas só são logadas).
-  void notifyAllMembers(
-    `Novo evento: ${event.titulo}`,
-    formatEventNotificationBody(event),
-    { type: "NEW_EVENT", eventId: event.id },
-  );
+  // resposta, e `sendPushNotification` nunca rejeita (falhas só são logadas).
+  void listActiveMemberIds()
+    .then((memberIds) =>
+      sendPushNotification(
+        memberIds,
+        `Novo evento: ${event.titulo}`,
+        formatEventNotificationBody(event),
+        { type: "NEW_EVENT", eventId: event.id },
+      ),
+    )
+    .catch((error) =>
+      console.error("Falha ao notificar novo evento:", error),
+    );
 
   return event;
 }

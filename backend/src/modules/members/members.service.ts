@@ -8,6 +8,15 @@ import type {
   UpdateMemberSelfInput,
 } from "./members.schemas";
 
+/** IDs de todos os membros ativos — usado para disparos de push em massa. */
+export async function listActiveMemberIds(): Promise<string[]> {
+  const members = await prisma.user.findMany({
+    where: { ativo: true },
+    select: { id: true },
+  });
+  return members.map((m) => m.id);
+}
+
 export async function listMembers(query: ListMembersQuery) {
   const { page, pageSize, search } = query;
 
