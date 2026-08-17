@@ -1,0 +1,54 @@
+# --- Variáveis de ambiente ---
+.env
+.env.local
+.env.*.local
+backend/.env
+mobile/.env
+
+# --- Node ---
+node_modules/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+.npm
+.pnp
+.pnp.js
+
+# --- Build ---
+dist/
+build/
+
+# --- Prisma ---
+backend/prisma/*.db
+
+# --- Expo / React Native ---
+.expo/
+.expo-shared/
+mobile/.expo/
+web-build/
+*.jks
+*.p8
+*.p12
+*.key
+*.mobileprovision
+*.orig.*
+
+# Metro
+.metro-health-check*
+
+# --- Testes / cobertura ---
+coverage/
+
+# --- Logs ---
+logs/
+*.log
+
+# --- Editor / SO ---
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# --- TypeScript ---
+*.tsbuildinfo
