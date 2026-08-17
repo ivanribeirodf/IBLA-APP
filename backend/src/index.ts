@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { announcementsRouter } from "./modules/announcements/announcements.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { donationsRouter } from "./modules/donations/donations.routes";
 import { eventsRouter } from "./modules/events/events.routes";
 import { membersRouter } from "./modules/members/members.routes";
 import { prayerRequestsRouter } from "./modules/prayerRequests/prayerRequests.routes";
@@ -25,6 +26,7 @@ app.use("/events", eventsRouter);
 app.use("/prayer-requests", prayerRequestsRouter);
 app.use("/push-tokens", pushTokensRouter);
 app.use("/announcements", announcementsRouter);
+app.use("/donations", donationsRouter);
 app.use("/admin", adminRouter);
 
 // Devem ser os últimos middlewares registrados.

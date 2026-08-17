@@ -7,6 +7,9 @@ const envSchema = z.object({
     .min(32, "JWT_SECRET deve ter pelo menos 32 caracteres."),
   JWT_EXPIRES_IN: z.string().default("7d"),
   PORT: z.coerce.number().int().positive().default(3000),
+  MERCADOPAGO_ACCESS_TOKEN: z
+    .string()
+    .min(1, "MERCADOPAGO_ACCESS_TOKEN é obrigatório."),
 });
 
 const parsed = envSchema.safeParse(process.env);
