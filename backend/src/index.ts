@@ -5,6 +5,7 @@ import { prisma } from "./lib/prisma";
 import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
 import { adminRouter } from "./modules/admin/admin.routes";
 import { authRouter } from "./modules/auth/auth.routes";
+import { membersRouter } from "./modules/members/members.routes";
 
 const app = express();
 
@@ -15,6 +16,7 @@ app.get("/health", (_req: Request, res: Response) => {
 });
 
 app.use("/auth", authRouter);
+app.use("/members", membersRouter);
 app.use("/admin", adminRouter);
 
 // Devem ser os últimos middlewares registrados.

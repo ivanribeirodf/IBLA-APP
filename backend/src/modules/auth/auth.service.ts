@@ -2,16 +2,10 @@ import bcrypt from "bcrypt";
 import { AppError } from "../../errors/AppError";
 import { signAccessToken } from "../../lib/jwt";
 import { prisma } from "../../lib/prisma";
-import type { User } from "../../generated/prisma/client";
+import { toPublicUser } from "../../lib/publicUser";
 import type { LoginInput, RegisterInput } from "./auth.schemas";
 
 const SALT_ROUNDS = 10;
-
-/** Remove o hash de senha antes de devolver o usuário para o cliente. */
-function toPublicUser(user: User) {
-  const { senha: _senha, ...publicUser } = user;
-  return publicUser;
-}
 
 export async function registerUser(input: RegisterInput) {
   const existing = await prisma.user.findUnique({
