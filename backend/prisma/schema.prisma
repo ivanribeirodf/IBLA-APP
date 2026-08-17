@@ -1,8 +1,6 @@
 // This is your Prisma schema file,
 // learn more about it in the docs: https://pris.ly/d/prisma-schema
 
-// Get a free hosted Postgres database in seconds: `npx create-db`
-
 generator client {
   provider = "prisma-client"
   output   = "../src/generated/prisma"
@@ -10,4 +8,86 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  MEMBRO
+  LIDER
+}
+
+enum PrayerRequestStatus {
+  ABERTO
+  RESPONDIDO
+}
+
+enum DonationStatus {
+  PENDENTE
+  PAGO
+  EXPIRADO
+}
+
+model User {
+  id             String    @id @default(uuid())
+  nome           String
+  email          String    @unique
+  telefone       String?
+  senha          String
+  papel          Role      @default(MEMBRO)
+  dataNascimento DateTime?
+  endereco       String?
+  ministerio     String?
+  ativo          Boolean   @default(true)
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  eventosCriados Event[]
+  pedidosOracao  PrayerRequest[]
+  doacoes        Donation[]
+  pushTokens     PushToken[]
+}
+
+model Event {
+  id          String   @id @default(uuid())
+  titulo      String
+  descricao   String
+  dataInicio  DateTime
+  dataFim     DateTime
+  local       String
+  imagemUrl   String?
+  criadoPorId String
+  criadoPor   User     @relation(fields: [criadoPorId], references: [id], onDelete: Restrict)
+  createdAt   DateTime @default(now())
+}
+
+model PrayerRequest {
+  id           String              @id @default(uuid())
+  autorId      String?
+  autor        User?               @relation(fields: [autorId], references: [id], onDelete: SetNull)
+  titulo       String
+  descricao    String
+  anonimo      Boolean             @default(false)
+  status       PrayerRequestStatus @default(ABERTO)
+  prayingCount Int                 @default(0)
+  createdAt    DateTime            @default(now())
+}
+
+model Donation {
+  id                   String         @id @default(uuid())
+  userId               String?
+  user                 User?          @relation(fields: [userId], references: [id], onDelete: SetNull)
+  valor                Decimal        @db.Decimal(10, 2)
+  status               DonationStatus @default(PENDENTE)
+  pixQrCode            String?
+  pixCopiaECola        String?
+  gatewayTransactionId String?        @unique
+  createdAt            DateTime       @default(now())
+}
+
+model PushToken {
+  id            String   @id @default(uuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expoPushToken String   @unique
+  createdAt     DateTime @default(now())
 }
