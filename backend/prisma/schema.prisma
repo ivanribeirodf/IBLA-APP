@@ -41,10 +41,11 @@ model User {
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
 
-  eventosCriados Event[]
-  pedidosOracao  PrayerRequest[]
-  doacoes        Donation[]
-  pushTokens     PushToken[]
+  eventosCriados    Event[]
+  pedidosOracao     PrayerRequest[]
+  doacoes           Donation[]
+  pushTokens        PushToken[]
+  oracoesRealizadas PrayerInteraction[]
 }
 
 model Event {
@@ -70,6 +71,21 @@ model PrayerRequest {
   status       PrayerRequestStatus @default(ABERTO)
   prayingCount Int                 @default(0)
   createdAt    DateTime            @default(now())
+
+  interacoes PrayerInteraction[]
+}
+
+// Registra quem já orou por um pedido, para impedir que o mesmo usuário
+// incremente `prayingCount` mais de uma vez no mesmo pedido.
+model PrayerInteraction {
+  id              String        @id @default(uuid())
+  prayerRequestId String
+  prayerRequest   PrayerRequest @relation(fields: [prayerRequestId], references: [id], onDelete: Cascade)
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  createdAt       DateTime      @default(now())
+
+  @@unique([prayerRequestId, userId])
 }
 
 model Donation {
