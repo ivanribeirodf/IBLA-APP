@@ -1,9 +1,12 @@
 import "dotenv/config";
 import express, { Request, Response } from "express";
+import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
+import { errorHandler, notFoundHandler } from "./middleware/errorHandler";
+import { adminRouter } from "./modules/admin/admin.routes";
+import { authRouter } from "./modules/auth/auth.routes";
 
 const app = express();
-const PORT = process.env.PORT ?? 3000;
 
 app.use(express.json());
 
@@ -11,13 +14,20 @@ app.get("/health", (_req: Request, res: Response) => {
   res.json({ status: "ok" });
 });
 
+app.use("/auth", authRouter);
+app.use("/admin", adminRouter);
+
+// Devem ser os últimos middlewares registrados.
+app.use(notFoundHandler);
+app.use(errorHandler);
+
 async function main() {
   // Confirma que o Prisma consegue se conectar ao PostgreSQL antes de subir o servidor.
   await prisma.$connect();
   console.log("Conectado ao PostgreSQL via Prisma.");
 
-  app.listen(PORT, () => {
-    console.log(`Servidor rodando em http://localhost:${PORT}`);
+  app.listen(env.PORT, () => {
+    console.log(`Servidor rodando em http://localhost:${env.PORT}`);
   });
 }
 
