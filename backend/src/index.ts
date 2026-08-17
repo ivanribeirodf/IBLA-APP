@@ -1,4 +1,5 @@
 import "dotenv/config";
+import cors from "cors";
 import express, { Request, Response } from "express";
 import { env } from "./config/env";
 import { prisma } from "./lib/prisma";
@@ -13,6 +14,14 @@ import { prayerRequestsRouter } from "./modules/prayerRequests/prayerRequests.ro
 import { pushTokensRouter } from "./modules/pushTokens/pushTokens.routes";
 
 const app = express();
+
+// Libera CORS para qualquer origem: além do app nativo (que não é afetado
+// por CORS), o Expo web e um eventual painel administrativo web precisam
+// disso para conseguir chamar a API a partir do navegador. Não há cookies
+// de sessão envolvidos (autenticação é via Bearer token), então uma política
+// aberta aqui não expõe credenciais de terceiros. Se um domínio de produção
+// específico precisar ser fixado depois, restrinja via `origin`.
+app.use(cors());
 
 app.use(express.json());
 
