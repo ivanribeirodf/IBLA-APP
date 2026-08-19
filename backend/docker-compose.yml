@@ -1,0 +1,18 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: ibla-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ibla
+      POSTGRES_PASSWORD: ibla
+      POSTGRES_DB: ibla
+    ports:
+      # Se você já tem outro Postgres rodando na 5432, mude para "5433:5432"
+      # aqui e ajuste a porta em DATABASE_URL (backend/.env) de acordo.
+      - "5432:5432"
+    volumes:
+      - ibla_postgres_data:/var/lib/postgresql/data
+
+volumes:
+  ibla_postgres_data:
