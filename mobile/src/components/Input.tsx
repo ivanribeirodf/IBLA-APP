@@ -9,6 +9,7 @@ export type InputFieldType =
   | "email"
   | "password"
   | "phone"
+  | "location"
   | "search"
   | "date"
   | "currency"
@@ -19,6 +20,7 @@ const iconByFieldType: Record<InputFieldType, keyof typeof Ionicons.glyphMap> = 
   email: "mail-outline",
   password: "lock-closed-outline",
   phone: "call-outline",
+  location: "location-outline",
   search: "search-outline",
   date: "calendar-outline",
   currency: "cash-outline",
@@ -41,6 +43,7 @@ export function Input({
   icon,
   error,
   secureTextEntry,
+  multiline,
   ...textInputProps
 }: InputProps) {
   const [isPasswordVisible, setIsPasswordVisible] = useState(false);
@@ -50,7 +53,13 @@ export function Input({
   return (
     <View style={styles.container}>
       {label ? <Text style={styles.label}>{label}</Text> : null}
-      <View style={[styles.field, !!error && styles.fieldError]}>
+      <View
+        style={[
+          styles.field,
+          multiline && styles.fieldMultiline,
+          !!error && styles.fieldError,
+        ]}
+      >
         <Ionicons
           name={resolvedIcon}
           size={20}
@@ -59,7 +68,8 @@ export function Input({
         />
         <TextInput
           placeholderTextColor={colors.textSecondary}
-          style={styles.textInput}
+          style={[styles.textInput, multiline && styles.textInputMultiline]}
+          multiline={multiline}
           secureTextEntry={
             isPasswordField ? !isPasswordVisible : secureTextEntry
           }
@@ -101,6 +111,12 @@ const styles = StyleSheet.create({
     borderWidth: 1,
     borderColor: "transparent",
   },
+  fieldMultiline: {
+    height: undefined,
+    minHeight: 96,
+    alignItems: "flex-start",
+    paddingVertical: spacing.sm,
+  },
   fieldError: {
     borderColor: colors.accent,
   },
@@ -113,6 +129,10 @@ const styles = StyleSheet.create({
     fontWeight: typography.body.fontWeight,
     color: colors.inputText,
     height: "100%",
+  },
+  textInputMultiline: {
+    height: undefined,
+    textAlignVertical: "top",
   },
   errorText: {
     fontSize: typography.caption.fontSize,

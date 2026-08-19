@@ -6,7 +6,7 @@ import {
   useState,
   type PropsWithChildren,
 } from "react";
-import { api, setAuthToken } from "../services/api";
+import { api, setAuthToken, setUnauthorizedHandler } from "../services/api";
 import { authStorage } from "../services/authStorage";
 import type { User } from "../services/types";
 
@@ -15,12 +15,25 @@ interface LoginResponse {
   token: string;
 }
 
+/** Campos aceitos por POST /auth/register — ver `registerSchema` no backend. */
+export interface RegisterInput {
+  nome: string;
+  email: string;
+  senha: string;
+  telefone?: string;
+  endereco?: string;
+}
+
 interface AuthContextValue {
   user: User | null;
   /** true enquanto o token salvo no dispositivo ainda está sendo validado. */
   isLoading: boolean;
   signIn: (email: string, senha: string) => Promise<void>;
+  signUp: (input: RegisterInput) => Promise<void>;
   signOut: () => Promise<void>;
+  /** Atualiza os dados do usuário logado em memória (ex.: após editar o
+   * próprio perfil na tela de Membros), sem precisar de um novo login. */
+  updateUser: (user: User) => void;
 }
 
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
@@ -60,14 +73,29 @@ export function AuthProvider({ children }: PropsWithChildren) {
     setUser(data.user);
   }
 
+  // Cadastro já autentica: o backend devolve token junto, igual ao login.
+  async function signUp(input: RegisterInput) {
+    const { data } = await api.post<LoginResponse>("/auth/register", input);
+    await authStorage.setToken(data.token);
+    setAuthToken(data.token);
+    setUser(data.user);
+  }
+
   async function signOut() {
     await authStorage.clearToken();
     setAuthToken(null);
     setUser(null);
   }
 
+  // Registra o signOut como reação a um 401 vindo de qualquer chamada à API
+  // (sessão expirada/revogada) — ver interceptor de response em `services/api`.
+  useEffect(() => {
+    setUnauthorizedHandler(() => void signOut());
+    return () => setUnauthorizedHandler(null);
+  }, []);
+
   const value = useMemo(
-    () => ({ user, isLoading, signIn, signOut }),
+    () => ({ user, isLoading, signIn, signUp, signOut, updateUser: setUser }),
     [user, isLoading],
   );
 
