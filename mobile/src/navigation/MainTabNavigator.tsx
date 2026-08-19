@@ -1,11 +1,11 @@
 import { Ionicons } from "@expo/vector-icons";
 import { createBottomTabNavigator } from "@react-navigation/bottom-tabs";
-import { DonationsScreen } from "../screens/DonationsScreen";
-import { EventsScreen } from "../screens/EventsScreen";
-import { MembersScreen } from "../screens/MembersScreen";
-import { PrayerRequestsScreen } from "../screens/PrayerRequestsScreen";
 import { ProfileScreen } from "../screens/ProfileScreen";
 import { colors } from "../theme";
+import { DonationsStackNavigator } from "./DonationsStackNavigator";
+import { EventsStackNavigator } from "./EventsStackNavigator";
+import { MembersStackNavigator } from "./MembersStackNavigator";
+import { PrayerRequestsStackNavigator } from "./PrayerRequestsStackNavigator";
 import type { MainTabParamList } from "./types";
 
 const Tab = createBottomTabNavigator<MainTabParamList>();
@@ -41,10 +41,10 @@ export function MainTabNavigator() {
         ),
       })}
     >
-      <Tab.Screen name="Members" component={MembersScreen} />
-      <Tab.Screen name="Events" component={EventsScreen} />
-      <Tab.Screen name="Donations" component={DonationsScreen} />
-      <Tab.Screen name="PrayerRequests" component={PrayerRequestsScreen} />
+      <Tab.Screen name="Members" component={MembersStackNavigator} />
+      <Tab.Screen name="Events" component={EventsStackNavigator} />
+      <Tab.Screen name="Donations" component={DonationsStackNavigator} />
+      <Tab.Screen name="PrayerRequests" component={PrayerRequestsStackNavigator} />
       <Tab.Screen name="Profile" component={ProfileScreen} />
     </Tab.Navigator>
   );

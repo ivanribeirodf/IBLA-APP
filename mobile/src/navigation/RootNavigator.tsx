@@ -1,5 +1,6 @@
 import { ActivityIndicator, StyleSheet, View } from "react-native";
 import { useAuth } from "../contexts/AuthContext";
+import { usePushNotifications } from "../hooks/usePushNotifications";
 import { colors } from "../theme";
 import { AuthStackNavigator } from "./AuthStackNavigator";
 import { MainTabNavigator } from "./MainTabNavigator";
@@ -10,6 +11,11 @@ import { MainTabNavigator } from "./MainTabNavigator";
  */
 export function RootNavigator() {
   const { user, isLoading } = useAuth();
+
+  // Registra o push token e cuida de navegação por toque em notificação —
+  // fica aqui (raiz, dentro do NavigationContainer) e não no AuthContext
+  // porque precisa da `navigationRef` já montada.
+  usePushNotifications();
 
   if (isLoading) {
     return (
