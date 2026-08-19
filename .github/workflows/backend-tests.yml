@@ -1,0 +1,58 @@
+name: Backend tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+
+    # Banco de testes efêmero do job — nada a ver com o backend/.env de
+    # desenvolvimento (que nem existe neste runner). Porta 5433 pra bater
+    # exatamente com backend/.env.test.example, sem precisar gerar um
+    # .env.test diferente só pro CI.
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: ibla
+          POSTGRES_PASSWORD: ibla
+          POSTGRES_DB: ibla_test
+        ports:
+          - 5433:5432
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+
+    defaults:
+      run:
+        working-directory: backend
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "24"
+          cache: npm
+          cache-dependency-path: backend/package-lock.json
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Set up test environment
+        run: cp .env.test.example .env.test
+
+      - name: Apply database migrations
+        run: npm run test:migrate
+
+      - name: Type-check
+        run: npm run typecheck
+
+      - name: Run tests
+        run: npm test
