@@ -3,6 +3,7 @@
 .env.local
 .env.*.local
 backend/.env
+backend/.env.test
 mobile/.env
 
 # --- Node ---

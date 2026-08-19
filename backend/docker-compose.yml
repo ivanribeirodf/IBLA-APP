@@ -8,11 +8,28 @@ services:
       POSTGRES_PASSWORD: ibla
       POSTGRES_DB: ibla
     ports:
-      # Se você já tem outro Postgres rodando na 5432, mude para "5433:5432"
-      # aqui e ajuste a porta em DATABASE_URL (backend/.env) de acordo.
+      # Se você já tem outro Postgres rodando na 5432, mude a porta aqui (ex.:
+      # "5434:5432") e ajuste DATABASE_URL (backend/.env) de acordo.
       - "5432:5432"
     volumes:
       - ibla_postgres_data:/var/lib/postgresql/data
 
+  # Banco separado para os testes automatizados (`npm test`) — nunca o mesmo
+  # banco do backend/.env de desenvolvimento, pra rodar os testes não apagar
+  # dados que você esteja usando pra testar o app manualmente.
+  postgres-test:
+    image: postgres:16-alpine
+    container_name: ibla-postgres-test
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: ibla
+      POSTGRES_PASSWORD: ibla
+      POSTGRES_DB: ibla_test
+    ports:
+      - "5433:5432"
+    volumes:
+      - ibla_postgres_test_data:/var/lib/postgresql/data
+
 volumes:
   ibla_postgres_data:
+  ibla_postgres_test_data:

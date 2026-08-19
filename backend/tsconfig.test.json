@@ -1,0 +1,13 @@
+// Variante do tsconfig.json usada só pra checar tipos (nunca pra build —
+// `npm run build` continua usando o tsconfig.json normal, que só inclui
+// src/). Existe porque `rootDir: "src"` no tsconfig base rejeitaria os
+// arquivos de teste, que ficam em tests/, fora de src/.
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "rootDir": ".",
+    "noEmit": true,
+    "types": ["jest", "node"]
+  },
+  "include": ["src/**/*", "tests/**/*"]
+}

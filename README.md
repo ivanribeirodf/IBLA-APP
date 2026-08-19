@@ -66,6 +66,29 @@ curl http://localhost:3000/health
 # {"status":"ok"}
 ```
 
+### Testes automatizados (backend)
+
+Rodam contra um banco **separado** do de desenvolvimento (`postgres-test`, no
+mesmo `docker-compose.yml`) — `npm test` nunca toca no banco que você usa pra
+testar o app manualmente.
+
+```bash
+cd backend
+
+docker compose up -d postgres-test
+
+cp .env.test.example .env.test    # Windows: Copy-Item .env.test.example .env.test
+
+npm run test:migrate    # aplica as migrations no banco de testes (só precisa 1x,
+                         # e de novo sempre que houver uma migration nova)
+npm test
+```
+
+Cobre registro/login, CRUD de eventos, criação de pedido de oração e criação de doação
+(mockando a chamada ao Mercado Pago — os testes nunca batem na API de verdade). Como
+proteção extra, `tests/setup.ts` recusa rodar se `DATABASE_URL` não parecer claramente
+ser um banco de testes.
+
 ### 2. Mobile
 
 Com o backend já rodando:
@@ -95,7 +118,9 @@ Isso abre o Metro Bundler no terminal. Para abrir o app:
 | `backend/` | `npm run dev` | Sobe a API em modo watch |
 | `backend/` | `npx prisma migrate dev` | Aplica migrations pendentes (cria uma nova a partir de mudanças no `schema.prisma`, se houver) |
 | `backend/` | `npx prisma studio` | Abre uma UI web para inspecionar o banco |
-| `backend/` | `docker compose down` | Para o container do PostgreSQL (dados persistem no volume) |
+| `backend/` | `docker compose down` | Para os containers do PostgreSQL (dados persistem nos volumes) |
+| `backend/` | `npm test` | Roda os testes automatizados contra o banco de testes |
+| `backend/` | `npm run typecheck` | Checa erros de tipo em `src/` e `tests/` sem gerar build |
 | `mobile/` | `npm start` | Inicia o Metro Bundler |
 | `mobile/` | `npx tsc --noEmit` | Checa erros de tipo sem gerar build |
 
@@ -211,7 +236,8 @@ conta sua (Mercado Pago, Expo/EAS) ou uma decisão de produto (assets visuais).
 ## Status
 
 Backend completo: autenticação, diretório de membros, eventos, pedidos de oração,
-notificações push, doações via Pix e anúncios. App mobile completo: as 5 telas
+notificações push, doações via Pix e anúncios — com testes automatizados (Jest +
+Supertest) cobrindo os fluxos principais. App mobile completo: as 5 telas
 principais (Membros, Eventos, Doações, Pedidos de Oração, Perfil) implementadas e
 conectadas à API, incluindo integração com o calendário nativo do celular e
 notificações push.
